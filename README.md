@@ -27,7 +27,7 @@ Modern Security Operations Centers (SOCs) face severe alert fatigue from isolate
 - **Bounded Graph Correlation (`CorrelationEngine`):** Links suspicious events using IP/port relationships, detection agreement, and a `30.0s` sliding temporal window (for `DEMO_REPLAY` events), filtering out degree-0 noise nodes.
 - **Deterministic MITRE ATT&CK Mapping (`MitreMapper` & `DatasetService`):** Maps correlated events to candidate ATT&CK techniques with explicit evidence links and confidence levels.
 - **Evidence-Grounded AI Explanation (`LLMExplainer`):** Uses Groq (`openai/gpt-oss-120b` default, `temperature=0.1`) constrained to structured incident evidence, with an automatic deterministic rule-based fallback when `GROQ_API_KEY` is unavailable.
-- **Interactive SOC Console (`frontend-react/`):** 9-page React + TypeScript + Vite dashboard featuring Cytoscape.js attack-graph visualization, Scenario Lab (`TC-01`–`TC-10`), live held-out test-split inference (`DEMO-02`), model benchmarks, cross-dataset evaluation, and methodology/claims documentation.
+- **Interactive SOC Console (`frontend-react/`):** 9-page React + TypeScript + Vite dashboard featuring Cytoscape.js attack-graph visualization, Scenario Lab (`TC-10` controlled replay and `scenarios.json` catalogue included on a fresh clone; dataset-derived scenarios `TC-01`–`TC-04`, `TC-06`–`TC-09`, and `DEMO-02` require local dataset regeneration), model benchmarks, cross-dataset evaluation, and methodology/claims documentation.
 
 ---
 
@@ -58,10 +58,10 @@ StandardScaler (models/scaler.joblib)
 
 ### Repository Layout
 
-- `backend/` — FastAPI application (`app/main.py`), Pydantic schemas (`app/schemas/`), ML/correlation/MITRE/LLM services (`app/services/`), and cached scenario fixtures (`app/cache/`).
+- `backend/` — FastAPI application (`app/main.py`), Pydantic schemas (`app/schemas/`), ML/correlation/MITRE/LLM services (`app/services/`), and scenario fixtures (`app/cache/TC-10.json` and `app/cache/scenarios.json` included; dataset-derived caches `DEMO-02.json` and `TC-01`–`TC-09` excluded and regenerated locally).
 - `frontend-react/` — **Primary active frontend** (React 18, TypeScript, Vite, Cytoscape.js, Lucide icons) on port `5174`.
 - `frontend/` — **Legacy frontend** (Vanilla TypeScript + Vite) preserved from earlier phases on port `5173`.
-- `models/` — Frozen model artifacts (`feature_columns.json`, `xgboost_detector.json`, `isolation_forest.joblib`, `random_forest_baseline.joblib`, `scaler.joblib`).
+- `models/` — Includes `feature_columns.json` (41-feature schema). Trained model artifacts (`xgboost_detector.json`, `isolation_forest.joblib`, `random_forest_baseline.joblib`, `scaler.joblib`) are excluded from the public repository (see `MODEL_LICENSE.md`) and must be generated locally for live inference.
 - `scripts/` — Dataset acquisition, sampling, profiling, model training, ablation, and evaluation scripts.
 - `tests/` — Pytest unit and integration test suite (56 tests).
 - `experiments/` — Recorded benchmark metrics, confusion matrices, cross-dataset evaluations, and ablation reports.
@@ -92,7 +92,7 @@ StandardScaler (models/scaler.joblib)
 
 ## 7. Backend Startup
 
-Ensure Python 3.12.x is installed and the required model/dataset artifacts are present locally (see Sections 11 & 12).
+Ensure Python 3.12.x is installed. On a fresh clone, the `TC-10` controlled demo endpoints work immediately; live inference and dataset-derived scenarios require local dataset acquisition and model generation (see Sections 11 & 12 and `MODEL_LICENSE.md`).
 
 ```powershell
 # From the repository root
@@ -166,13 +166,13 @@ Never place `GROQ_API_KEY` or other secrets in frontend environment files.
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/health` | Service health check (`{"status": "ok", "service": "ThreatWeave"}`). |
-| `GET` | `/api/demo/incident` | Returns the Phase 4 synthetic incident (`experiments/phase4/synthetic_incident.json`). |
-| `GET` | `/api/demo/scenarios` | Lists the 10 Scenario Lab entries (`TC-01`–`TC-10`) from `backend/app/cache/scenarios.json`. |
-| `GET` | `/api/demo/scenario/{scenario_id}` | Returns a cached `StructuredIncident` (`TC-05` is explicitly disabled and returns HTTP 404). |
-| `GET` | `/api/demo/explanation?scenario_id=TC-10` | Generates an evidence-grounded `LLMExplanation` via Groq or deterministic fallback. |
-| `POST` | `/api/detect` | Runs live dual-model inference on a 41-feature NetFlow v2 JSON payload. |
-| `GET` | `/api/dataset/records` | Returns 9 curated held-out test-split records from `NF-UNSW-NB15-v2` for live inference. |
-| `POST` | `/api/dataset/investigate` | Runs live inference on 6 test-split flows (`175.45.176.0 → 149.171.126.13` + 1 benign control) and builds `DEMO-02`. |
+| `GET` | `/api/demo/incident` | Returns the Phase 4 synthetic incident (`experiments/phase4/synthetic_incident.json`; available on fresh clone). |
+| `GET` | `/api/demo/scenarios` | Lists the 10 Scenario Lab entries (`TC-01`–`TC-10`) from `backend/app/cache/scenarios.json` (catalogue available on fresh clone). |
+| `GET` | `/api/demo/scenario/{scenario_id}` | Returns a cached `StructuredIncident`. `TC-10` works on a fresh clone; `TC-05` is disabled (HTTP 404); `TC-01`–`TC-04`, `TC-06`–`TC-09`, and `DEMO-02` require local regeneration. |
+| `GET` | `/api/demo/explanation?scenario_id=TC-10` | Generates an evidence-grounded `LLMExplanation` via Groq or deterministic fallback (`TC-10` available on fresh clone). |
+| `POST` | `/api/detect` | Runs live dual-model inference on a 41-feature NetFlow v2 JSON payload (requires locally generated model artifacts). |
+| `GET` | `/api/dataset/records` | Returns 9 curated held-out test-split records from `NF-UNSW-NB15-v2` (requires local dataset). |
+| `POST` | `/api/dataset/investigate` | Runs live inference on 6 test-split flows and builds `DEMO-02` (requires local dataset and model artifacts). |
 
 ---
 
