@@ -1,0 +1,271 @@
+{
+  "incident_id": "INC_DATASET_175_149",
+  "event_count": 6,
+  "events": [
+    {
+      "event_id": "EV_124004_RECON",
+      "source_ip": "175.45.176.0",
+      "destination_ip": "149.171.126.13",
+      "source_port": 34936,
+      "destination_port": 111,
+      "protocol": "TCP",
+      "supervised_score": 0.9997,
+      "anomaly_score": -0.0178,
+      "detection_source": "SUPERVISED",
+      "timestamp": 1700000000.0,
+      "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION"
+    },
+    {
+      "event_id": "EV_90093_HTTP_EXPLOIT",
+      "source_ip": "175.45.176.0",
+      "destination_ip": "149.171.126.13",
+      "source_port": 47175,
+      "destination_port": 80,
+      "protocol": "TCP",
+      "supervised_score": 0.9972,
+      "anomaly_score": -0.0091,
+      "detection_source": "SUPERVISED",
+      "timestamp": 1700000000.0,
+      "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION"
+    },
+    {
+      "event_id": "EV_78348_FTP_EXPLOIT",
+      "source_ip": "175.45.176.0",
+      "destination_ip": "149.171.126.13",
+      "source_port": 35511,
+      "destination_port": 21,
+      "protocol": "TCP",
+      "supervised_score": 0.9971,
+      "anomaly_score": 0.0384,
+      "detection_source": "BOTH",
+      "timestamp": 1704294951.0,
+      "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION"
+    },
+    {
+      "event_id": "EV_52394_BACKDOOR",
+      "source_ip": "175.45.176.0",
+      "destination_ip": "149.171.126.13",
+      "source_port": 0,
+      "destination_port": 0,
+      "protocol": "ICMP",
+      "supervised_score": 0.9953,
+      "anomaly_score": 0.0517,
+      "detection_source": "BOTH",
+      "timestamp": 1700000000.0,
+      "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION"
+    },
+    {
+      "event_id": "EV_20549_DOS",
+      "source_ip": "175.45.176.0",
+      "destination_ip": "149.171.126.13",
+      "source_port": 0,
+      "destination_port": 0,
+      "protocol": "ICMP",
+      "supervised_score": 0.9752,
+      "anomaly_score": 0.0768,
+      "detection_source": "BOTH",
+      "timestamp": 1704294952.0,
+      "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION"
+    },
+    {
+      "event_id": "EV_114491_BENIGN",
+      "source_ip": "175.45.176.1",
+      "destination_ip": "149.171.126.13",
+      "source_port": 50588,
+      "destination_port": 860,
+      "protocol": "TCP",
+      "supervised_score": 0.0007,
+      "anomaly_score": -0.0031,
+      "detection_source": "NONE",
+      "timestamp": 1700000000.0,
+      "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION"
+    }
+  ],
+  "edges": [
+    {
+      "source": "EV_124004_RECON",
+      "target": "EV_90093_HTTP_EXPLOIT",
+      "relationship": "HYPOTHESIS_SERVICE_PROBE_PRECEDING_EXPLOIT",
+      "evidence_type": "ENDPOINT_SERVICE_HEURISTIC",
+      "weight": 1.2,
+      "evidence_strength": "MEDIUM",
+      "reasons": [
+        {
+          "edge_type": "HYPOTHESIS_SERVICE_PROBE_PRECEDING_EXPLOIT",
+          "reason": "Correlation hypothesis: Attacker 175.45.176.0 probed RPC service (port 111) and targeted web application service (port 80) on victim 149.171.126.13. Edge represents a plausible reconnaissance-to-exploit progression heuristic; global packet capture timestamps are unavailable in NetFlow."
+        }
+      ]
+    },
+    {
+      "source": "EV_124004_RECON",
+      "target": "EV_78348_FTP_EXPLOIT",
+      "relationship": "HYPOTHESIS_MULTI_SERVICE_SCAN_PRECEDING_EXPLOIT",
+      "evidence_type": "ENDPOINT_HEURISTIC",
+      "weight": 1.1,
+      "evidence_strength": "MEDIUM",
+      "reasons": [
+        {
+          "edge_type": "HYPOTHESIS_MULTI_SERVICE_SCAN_PRECEDING_EXPLOIT",
+          "reason": "Correlation hypothesis: Scanning of port 111 associated with subsequent FTP exploitation flow (port 21) from the same source host 175.45.176.0. Ordering is an analyst heuristic."
+        }
+      ]
+    },
+    {
+      "source": "EV_90093_HTTP_EXPLOIT",
+      "target": "EV_52394_BACKDOOR",
+      "relationship": "HYPOTHESIS_POST_EXPLOIT_PERSISTENCE",
+      "evidence_type": "KILLCHAIN_HEURISTIC",
+      "weight": 1.3,
+      "evidence_strength": "MEDIUM",
+      "reasons": [
+        {
+          "edge_type": "HYPOTHESIS_POST_EXPLOIT_PERSISTENCE",
+          "reason": "Correlation hypothesis: Web application exploitation flow followed by ICMP backdoor traffic against the victim. Causal linkage is an analyst hypothesis rather than packet-level proof."
+        }
+      ]
+    },
+    {
+      "source": "EV_78348_FTP_EXPLOIT",
+      "target": "EV_20549_DOS",
+      "relationship": "HYPOTHESIS_EXPLOIT_PRECEDING_DISRUPTION",
+      "evidence_type": "RESOURCE_EXHAUSTION_HEURISTIC",
+      "weight": 1.0,
+      "evidence_strength": "LOW",
+      "reasons": [
+        {
+          "edge_type": "HYPOTHESIS_EXPLOIT_PRECEDING_DISRUPTION",
+          "reason": "Correlation hypothesis: Exploitation traffic followed by volumetric ICMP denial-of-service flow targeting victim host availability. Ordering is an analyst heuristic."
+        }
+      ]
+    }
+  ],
+  "correlation_score": 0.85,
+  "detection_summary": {
+    "supervised_detections": 5,
+    "anomaly_detections": 3,
+    "both_detections": 3,
+    "benign_control_flows": 1,
+    "benign_control_isolated": true,
+    "victim_ip": "149.171.126.13",
+    "attacker_ip": "175.45.176.0",
+    "campaign_filter_matched_flows": 42,
+    "campaign_filter_attacks": 38,
+    "campaign_filter_benign": 4
+  },
+  "mitre_mappings": [
+    {
+      "technique_id": "T1046",
+      "technique_name": "Network Service Discovery",
+      "tactic": "Discovery",
+      "evidence": "Observed: TCP flow to destination port 111 (SunRPC/rpcbind), 552 in-bytes, 336 out-bytes. Ground Truth: Reconnaissance (Label=1). Model: XGBoost attack probability 0.9997 (uncalibrated posterior). Analyst Inference: Consistent with network service discovery probing.",
+      "confidence": "MEDIUM",
+      "source_event_ids": [
+        "EV_124004_RECON"
+      ]
+    },
+    {
+      "technique_id": "T1190",
+      "technique_name": "Exploit Public-Facing Application",
+      "tactic": "Initial Access",
+      "evidence": "Observed: TCP flow to victim port 80 (HTTP) with 896 in-bytes and 1,072 out-bytes. Ground Truth: Exploits (Label=1). Model: XGBoost attack probability 0.9972. Analyst Inference: Web application exploit traffic hypothesis; NetFlow lacks payload byte inspection.",
+      "confidence": "MEDIUM",
+      "source_event_ids": [
+        "EV_90093_HTTP_EXPLOIT"
+      ]
+    },
+    {
+      "technique_id": "T1210",
+      "technique_name": "Exploitation of Remote Services",
+      "tactic": "Lateral Movement / Initial Access",
+      "evidence": "Observed: TCP flow to victim port 21 (FTP) with 551 in-bytes and 697 out-bytes. Ground Truth: Exploits (Label=1). Model: XGBoost p=0.9971, Isolation Forest score=0.0384 (Dual-positive consensus). Analyst Inference: Remote FTP service exploitation hypothesis without payload verification.",
+      "confidence": "MEDIUM",
+      "source_event_ids": [
+        "EV_78348_FTP_EXPLOIT"
+      ]
+    },
+    {
+      "technique_id": "T1095",
+      "technique_name": "Non-Application Layer Protocol",
+      "tactic": "Command and Control",
+      "evidence": "Observed: ICMP flow (protocol 1, port 0) with 2,024 in-bytes and 0 out-bytes. Ground Truth: Backdoor (Label=1). Model: XGBoost p=0.9999, Isolation Forest score=0.0763 (Dual-positive consensus). Analyst Inference: Non-application layer ICMP covert channel / backdoor hypothesis; corrected from T1071 due to ICMP transport.",
+      "confidence": "MEDIUM",
+      "source_event_ids": [
+        "EV_52394_BACKDOOR"
+      ]
+    },
+    {
+      "technique_id": "T1498",
+      "technique_name": "Network Denial of Service",
+      "tactic": "Impact",
+      "evidence": "Observed: Unidirectional ICMP traffic (protocol 1, 2,024 in-bytes, 0 out-bytes, duration 4294952 ms). Ground Truth: DoS (Label=1). Model: XGBoost p=0.9999, Isolation Forest score=0.0772 (Dual-positive consensus). Analyst Inference: High-volume ICMP flooding consistent with network DoS behavior.",
+      "confidence": "MEDIUM",
+      "source_event_ids": [
+        "EV_20549_DOS"
+      ]
+    }
+  ],
+  "evidence_items": [
+    {
+      "evidence_id": "EVID_SAME_ATTACKER_HOST",
+      "type": "ENTITY_LINKAGE",
+      "description": "Five candidate attack flows share source host IP 175.45.176.0 from the ACCIS cyber-range attacking subnet.",
+      "source_event_ids": [
+        "EV_124004_RECON",
+        "EV_90093_HTTP_EXPLOIT",
+        "EV_78348_FTP_EXPLOIT",
+        "EV_52394_BACKDOOR",
+        "EV_20549_DOS"
+      ],
+      "source_edge_ids": [],
+      "strength": "HIGH"
+    },
+    {
+      "evidence_id": "EVID_VICTIM_SERVER_TARGET",
+      "type": "TARGET_AFFINITY",
+      "description": "All candidate attack flows terminate at victim server 149.171.126.13 across ports 111, 80, 21, and ICMP.",
+      "source_event_ids": [
+        "EV_124004_RECON",
+        "EV_90093_HTTP_EXPLOIT",
+        "EV_78348_FTP_EXPLOIT",
+        "EV_52394_BACKDOOR",
+        "EV_20549_DOS"
+      ],
+      "source_edge_ids": [],
+      "strength": "HIGH"
+    },
+    {
+      "evidence_id": "EVID_DUAL_DETECTOR_AGREEMENT",
+      "type": "MODEL_CONSENSUS",
+      "description": "Four of five attack flows achieve dual-positive consensus across Supervised XGBoost and Unsupervised Isolation Forest.",
+      "source_event_ids": [
+        "EV_78348_FTP_EXPLOIT",
+        "EV_52394_BACKDOOR",
+        "EV_20549_DOS"
+      ],
+      "source_edge_ids": [],
+      "strength": "HIGH"
+    },
+    {
+      "evidence_id": "EVID_NOISE_ISOLATION",
+      "type": "SPECIFICITY_CONTROL",
+      "description": "Single-sample benign control flow EV_114491_BENIGN correctly evaluated as benign (p=0.0007) and isolated from the attack graph (0 edges). Demonstrates negative control isolation for this sample; not a dataset-wide metric.",
+      "source_event_ids": [
+        "EV_114491_BENIGN"
+      ],
+      "source_edge_ids": [],
+      "strength": "MEDIUM"
+    }
+  ],
+  "confidence": "MEDIUM",
+  "timestamp_source": "NETFLOW_TEST_SPLIT_FLOW_DURATION",
+  "limitations": [
+    "NF-UNSW-NB15-v2 provides flow duration in milliseconds but omits absolute packet capture epoch timestamps.",
+    "Temporal sequence represents an analyst-curated kill-chain progression heuristic, not a confirmed wall-clock timeline.",
+    "Attack graph edges are correlation hypotheses derived from shared host endpoints (175.45.176.0 -> 149.171.126.13) and service port sequence, not confirmed causal proofs.",
+    "NetFlow aggregates IP/L4 headers and volume metrics; application-layer exploit details cannot be confirmed without raw payload inspection.",
+    "Host pair filter (175.45.176.0 -> 149.171.126.13) in held-out test split produces 42 total flows (38 attack flows + 4 benign flows)."
+  ],
+  "scenario_id": "DEMO-02",
+  "execution_mode": "DATASET_INFERENCE",
+  "source_dataset": "NF-UNSW-NB15-v2 (Stratified Held-Out Test Partition)"
+}
