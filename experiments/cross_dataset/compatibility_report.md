@@ -3,7 +3,7 @@
 **Secondary Dataset:** NF-CSE-CIC-IDS2018-v2
 
 ## A. Dataset Availability
-The secondary dataset `NF-CSE-CIC-IDS2018-v2` is **NOT PRESENT** in the `D:\Zephyr\ThreatWeave` directory. It must be downloaded from the UQ Cyber Research Centre dataset repository before proceeding.
+The secondary dataset `NF-CSE-CIC-IDS2018-v2` is **NOT PRESENT** in the repository root directory. It must be downloaded from the UQ Cyber Research Centre dataset repository before proceeding.
 
 ## B. Dataset Size
 *(Based on known UQ NetFlow V2 dataset metrics)*

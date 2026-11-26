@@ -1,4 +1,6 @@
-# Final System Status
+# Final System Status (Historical Hackathon Freeze Snapshot)
+
+> **Historical Snapshot Notice:** This document is preserved as a historical record from the initial hackathon freeze. For current public-release setup (`frontend-react/` on port `5174`, `56` pytest tests, and model artifact exclusions under `MODEL_LICENSE.md`), see [README.md](../README.md) and [MODEL_LICENSE.md](../MODEL_LICENSE.md).
 
 ## 1. Implemented Components
 - **Supervised Detection Base**: Random Forest, XGBoost.

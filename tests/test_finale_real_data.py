@@ -10,11 +10,23 @@ Tests covering:
 """
 
 import json
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
 from app.services.inference_service import InferenceService
 from app.services.dataset_service import DatasetService
+
+_HAS_DATASET = Path("data/processed/nf_unsw_nb15_v2_sample_150k.csv").exists()
+_HAS_MODELS = (
+    Path("models/xgboost_detector.json").exists()
+    and Path("models/isolation_forest.joblib").exists()
+    and Path("models/scaler.joblib").exists()
+)
+_REQUIRES_DATASET_AND_MODELS = pytest.mark.skipif(
+    not (_HAS_DATASET and _HAS_MODELS),
+    reason="Requires local NF-UNSW-NB15-v2 sample CSV and trained model artifacts (excluded from public repo)",
+)
 
 @pytest.fixture
 def client():
@@ -26,6 +38,7 @@ def feature_columns():
         return json.load(f)
 
 # 1. Dataset Candidate Records & Anti-Leakage
+@_REQUIRES_DATASET_AND_MODELS
 def test_dataset_records_endpoint_and_leakage_protection(client, feature_columns):
     response = client.get("/api/dataset/records")
     assert response.status_code == 200
@@ -52,6 +65,7 @@ def test_dataset_records_endpoint_and_leakage_protection(client, feature_columns
         assert "IPV4_DST_ADDR" not in rec["features"]
 
 # 2. Real-Time Inference on Selected Records
+@_REQUIRES_DATASET_AND_MODELS
 def test_live_inference_across_candidate_records(client):
     records_res = client.get("/api/dataset/records")
     records = records_res.json()["records"]
@@ -76,6 +90,7 @@ def test_live_inference_across_candidate_records(client):
     assert out["detection_source"] == "NONE"
 
 # 3. Repeated Execution Verifies Dynamic Backend Call
+@_REQUIRES_DATASET_AND_MODELS
 def test_repeated_execution_invokes_inference(client):
     records_res = client.get("/api/dataset/records")
     rec = records_res.json()["records"][0]
@@ -88,6 +103,7 @@ def test_repeated_execution_invokes_inference(client):
     assert res1.json() == res2.json()
 
 # 4. Error Safety and Validation
+@pytest.mark.skipif(not _HAS_MODELS, reason="Requires locally trained model artifacts (excluded per MODEL_LICENSE.md)")
 def test_inference_error_safety(client, feature_columns):
     # Incomplete features
     incomplete = {feature_columns[0]: 1.0}
@@ -103,6 +119,7 @@ def test_inference_error_safety(client, feature_columns):
     assert "Invalid non-numeric value" in res.json()["detail"]
 
 # 5. Campaign Investigation Graph & MITRE Evidence Grounding
+@_REQUIRES_DATASET_AND_MODELS
 def test_campaign_investigation_evidence_grounding(client):
     res = client.post("/api/dataset/investigate")
     assert res.status_code == 200
@@ -149,6 +166,7 @@ def test_campaign_investigation_evidence_grounding(client):
     assert any("epoch timestamps" in lim.lower() for lim in incident["limitations"])
 
 # 6. AI Explanation Grounding and Fallback
+@_REQUIRES_DATASET_AND_MODELS
 def test_campaign_ai_explanation(client):
     # Ensure campaign is run first
     client.post("/api/dataset/investigate")
@@ -173,9 +191,10 @@ def test_existing_scenarios_preserved(client):
     assert tc05_res.status_code == 404
     assert "disabled" in tc05_res.json()["detail"].lower()
     
-    # TC-01 and TC-10 must return valid cached incidents
-    tc01_res = client.get("/api/demo/scenario/TC-01")
-    assert tc01_res.status_code == 200
+    # TC-10 must always return a valid cached incident; TC-01 is checked when local cache exists
+    if Path("backend/app/cache/TC-01.json").exists():
+        tc01_res = client.get("/api/demo/scenario/TC-01")
+        assert tc01_res.status_code == 200
     
     tc10_res = client.get("/api/demo/scenario/TC-10")
     assert tc10_res.status_code == 200

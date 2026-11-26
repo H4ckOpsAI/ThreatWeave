@@ -22,6 +22,15 @@ LIVE_INFERENCE_SCENARIOS = ["TC-01", "TC-02", "TC-03", "TC-04", "TC-06", "TC-07"
 RECORDED_EVAL_SCENARIOS = ["TC-08", "TC-09"]
 CONTROLLED_REPLAY_SCENARIOS = ["TC-10"]
 
+_HAS_DERIVED_CACHES = all(
+    os.path.exists(os.path.join("backend", "app", "cache", f"{sid}.json"))
+    for sid in LIVE_INFERENCE_SCENARIOS + RECORDED_EVAL_SCENARIOS
+)
+_REQUIRES_DERIVED_CACHES = pytest.mark.skipif(
+    not _HAS_DERIVED_CACHES,
+    reason="Requires locally generated NF-UNSW-NB15-v2 scenario cache files (excluded from public repo)",
+)
+
 
 def test_catalogue_contains_ten_scenarios():
     """Verify scenario catalogue returns exactly 10 scenarios with valid flags."""
@@ -44,6 +53,7 @@ def test_catalogue_contains_ten_scenarios():
         assert entry["status"] in ["VERIFIED", "GROUNDED BENCHMARK"]
 
 
+@_REQUIRES_DERIVED_CACHES
 def test_live_inference_scenarios_contract():
     """Verify live inference scenarios return valid StructuredIncident with LIVE_INFERENCE mode."""
     for sid in LIVE_INFERENCE_SCENARIOS:
@@ -58,6 +68,7 @@ def test_live_inference_scenarios_contract():
         assert incident.correlation_score >= 0.0
 
 
+@_REQUIRES_DERIVED_CACHES
 def test_tc01_benign_traffic_behavior():
     """Verify TC-01 benign traffic has low correlation, 0 edges, and 0 MITRE techniques."""
     response = client.get("/api/demo/scenario/TC-01")
@@ -72,6 +83,7 @@ def test_tc01_benign_traffic_behavior():
         assert ev.supervised_score < 0.5
 
 
+@_REQUIRES_DERIVED_CACHES
 def test_tc06_consensus_detection_source():
     """Verify TC-06 consensus detection events all have detection_source == 'BOTH'."""
     response = client.get("/api/demo/scenario/TC-06")
@@ -83,6 +95,7 @@ def test_tc06_consensus_detection_source():
         assert ev.detection_source == "BOTH"
 
 
+@_REQUIRES_DERIVED_CACHES
 def test_tc07_detector_disagreement_sources():
     """Verify TC-07 includes both SUPERVISED-only and ANOMALY-only detection events."""
     response = client.get("/api/demo/scenario/TC-07")
@@ -94,6 +107,7 @@ def test_tc07_detector_disagreement_sources():
     assert "ANOMALY" in sources
 
 
+@_REQUIRES_DERIVED_CACHES
 def test_recorded_evaluation_scenarios_contract():
     """Verify TC-08 and TC-09 return RECORDED_EVALUATION mode and correct dataset provenance."""
     for sid in RECORDED_EVAL_SCENARIOS:
@@ -131,10 +145,15 @@ def test_tc05_autoencoder_explicitly_disabled():
 
 
 def test_explanation_works_for_all_enabled_scenarios(monkeypatch):
-    """Verify /api/demo/explanation produces valid explanations for all enabled scenarios."""
+    """Verify /api/demo/explanation produces valid explanations for available enabled scenarios."""
     # Force deterministic fallback so test runs instantaneously and is offline-capable
     monkeypatch.setattr(LLMExplainer, "__init__", lambda self: setattr(self, "client", None))
-    for sid in ENABLED_SCENARIOS:
+    available = [
+        sid for sid in ENABLED_SCENARIOS
+        if os.path.exists(os.path.join("backend", "app", "cache", f"{sid}.json"))
+    ]
+    assert "TC-10" in available
+    for sid in available:
         response = client.get(f"/api/demo/explanation?scenario_id={sid}")
         assert response.status_code == 200, f"Explanation failed for {sid}: {response.text}"
         data = response.json()

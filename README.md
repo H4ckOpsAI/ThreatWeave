@@ -92,7 +92,7 @@ StandardScaler (models/scaler.joblib)
 
 ## 7. Backend Startup
 
-Ensure Python 3.12+ is installed and the required model/dataset artifacts are present locally (see Sections 11 & 12).
+Ensure Python 3.12.x is installed and the required model/dataset artifacts are present locally (see Sections 11 & 12).
 
 ```powershell
 # From the repository root
@@ -178,11 +178,14 @@ Never place `GROQ_API_KEY` or other secrets in frontend environment files.
 
 ## 11. Dataset Requirements & Acquisition
 
-Third-party datasets are **not** included in this repository due to size (>1.7 GB total) and academic licensing restrictions (`NF-UNSW-NB15-v2` is available for academic research purposes; commercial use requires author permission).
+Third-party datasets and dataset-derived scenario caches are **not** included in this repository due to size (>1.7 GB total) and academic licensing restrictions (`NF-UNSW-NB15-v2` is available for academic research purposes; commercial use requires author permission).
 
-Without the processed dataset (`data/processed/nf_unsw_nb15_v2_sample_150k.csv`), cached scenario endpoints (`/api/demo/*`) still operate, but `/api/dataset/records` and `/api/dataset/investigate` will not have held-out test records to load.
+**Fresh-Clone Capabilities & Limitations:**
+- **Included Controlled Demo (`TC-10`):** On a fresh clone without external datasets or model weights, `TC-10` (Controlled Multi-Stage APT Replay) works out of the box via `/api/demo/scenario/TC-10`, `/api/demo/explanation`, `/api/demo/incident`, and the React UI (`#overview`, `#scenarios`, `#graph`, `#mitre`, `#ai-explanation`).
+- **Excluded Dataset-Derived Scenarios (`TC-01`–`TC-04`, `TC-06`–`TC-09`, `DEMO-02`):** Excluded from the public repository because they contain event summaries derived from `NF-UNSW-NB15-v2`. On a fresh clone, these endpoints return HTTP 404 until regenerated locally.
+- **Live Inference (`/api/detect`, `/api/dataset/records`, `/api/dataset/investigate`):** Require local acquisition of `NF-UNSW-NB15-v2` and local generation of model artifacts.
 
-To acquire and prepare `NF-UNSW-NB15-v2`:
+To acquire `NF-UNSW-NB15-v2` and regenerate local artifacts:
 1. Download the dataset from the UQ eSpace repository documented in `data/metadata/dataset_source.md` (or run `python scripts/download_dataset.py`).
 2. Extract the archive so `NF-UNSW-NB15-v2.csv` is located under `data/raw/NF-UNSW-NB15-v2/extracted/fe6cb615d161452c_MOHANAD_A4706/data/NF-UNSW-NB15-v2.csv`.
 3. Generate the stratified 150k sample:
@@ -190,18 +193,22 @@ To acquire and prepare `NF-UNSW-NB15-v2`:
    python scripts/generate_sample.py
    ```
    *(Requires `pyarrow` for `.parquet` output, or falls back to `.csv` at `data/processed/nf_unsw_nb15_v2_sample_150k.csv`.)*
+4. Regenerate local scenario cache files (`TC-01`–`TC-09`):
+   ```powershell
+   python scripts/generate_verified_scenarios.py
+   ```
 
 ---
 
 ## 12. Model Artifact Requirements
 
 Live inference (`/api/detect` and `/api/dataset/investigate`) requires the following files in `models/`:
-- `models/feature_columns.json`
-- `models/xgboost_detector.json`
-- `models/isolation_forest.joblib`
-- `models/scaler.joblib`
+- `models/feature_columns.json` *(included in repository)*
+- `models/xgboost_detector.json` *(excluded per `MODEL_LICENSE.md`)*
+- `models/isolation_forest.joblib` *(excluded per `MODEL_LICENSE.md`)*
+- `models/scaler.joblib` *(excluded per `MODEL_LICENSE.md`)*
 
-Note that `.gitignore` currently excludes `models/*.joblib` files. If you are setting up from a fresh clone without those `.joblib` artifacts, you must either obtain them from your release artifacts or regenerate them after acquiring the dataset by running:
+Because trained model artifacts derived from `NF-UNSW-NB15-v2` are excluded from the public repository, on a fresh clone you must generate them locally after acquiring the dataset:
 ```powershell
 pip install -r requirements-dev.txt
 python scripts/train_supervised.py
@@ -218,6 +225,9 @@ Install development/test dependencies and run `pytest` from the repository root 
 pip install -r requirements-dev.txt
 python -m pytest -v
 ```
+
+- **On a fresh clone (without local dataset/models):** Core unit, schema, correlation, MITRE, fallback, and `TC-10` tests run normally; tests that genuinely require `NF-UNSW-NB15-v2`, trained model weights, or dataset-derived scenario caches are automatically skipped with an explicit reason.
+- **With local dataset, models, and generated scenario caches:** All 56 tests execute without skips.
 
 Frontend typecheck and build:
 ```powershell

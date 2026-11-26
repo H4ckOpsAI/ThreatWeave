@@ -42,7 +42,7 @@ frontend-react/
 
 ### 1. Backend Service (Terminal 1)
 ```powershell
-# From project root: D:\Zephyr\ThreatWeave
+# From the repository root
 .\.venv\Scripts\Activate.ps1
 $env:PYTHONPATH="backend"
 uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -50,7 +50,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ### 2. Frontend Application (Terminal 2)
 ```powershell
-cd D:\Zephyr\ThreatWeave\frontend-react
+cd frontend-react
 npm install
 npm run dev
 ```
@@ -58,7 +58,7 @@ Open your browser at `http://localhost:5174`.
 
 ### 3. Production Build & Validation
 ```powershell
-cd D:\Zephyr\ThreatWeave\frontend-react
+cd frontend-react
 npm run build
 ```
 Build output is generated into `dist/`.

@@ -19,3 +19,12 @@ experiments/unseen_attack/models/
 *.log
 .pytest_cache/
 docs/archive/
+backend/app/cache/DEMO-02.json
+backend/app/cache/TC-01.json
+backend/app/cache/TC-02.json
+backend/app/cache/TC-03.json
+backend/app/cache/TC-04.json
+backend/app/cache/TC-06.json
+backend/app/cache/TC-07.json
+backend/app/cache/TC-08.json
+backend/app/cache/TC-09.json

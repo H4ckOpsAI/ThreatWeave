@@ -1,6 +1,6 @@
 # NF-CSE-CIC-IDS2018-V2
 **Source:** Kaggle NF-CSE-CIC-IDS2018-V2 (Original UQ NetFlow V2 Provenance)
-**Local Path:** `D:\Zephyr\ThreatWeave\data\raw\NF-CSE-CIC-IDS2018-V2.parquet`
+**Local Path (relative to repository root):** `data/raw/NF-CSE-CIC-IDS2018-V2.parquet`
 **File Format:** Apache Parquet
 **File Size:** ~2.1 GB uncompressed
 **Rows:** ~18.8 million
