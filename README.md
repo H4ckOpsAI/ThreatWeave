@@ -61,7 +61,7 @@ StandardScaler (models/scaler.joblib)
 - `backend/` — FastAPI application (`app/main.py`), Pydantic schemas (`app/schemas/`), ML/correlation/MITRE/LLM services (`app/services/`), and scenario fixtures (`app/cache/TC-10.json` and `app/cache/scenarios.json` included; dataset-derived caches `DEMO-02.json` and `TC-01`–`TC-09` excluded and regenerated locally).
 - `frontend-react/` — **Primary active frontend** (React 18, TypeScript, Vite, Cytoscape.js, Lucide icons) on port `5174`.
 - `frontend/` — **Legacy frontend** (Vanilla TypeScript + Vite) preserved from earlier phases on port `5173`.
-- `models/` — Includes `feature_columns.json` (41-feature schema). Trained model artifacts (`xgboost_detector.json`, `isolation_forest.joblib`, `random_forest_baseline.joblib`, `scaler.joblib`) are excluded from the public repository (see `MODEL_LICENSE.md`) and must be generated locally for live inference.
+- `models/` — Includes `feature_columns.json` (41-feature schema). Trained model artifacts (`xgboost_detector.json`, `isolation_forest.joblib`, and `scaler.joblib`) are excluded from the public repository and must be generated locally for live inference. The Random Forest baseline (`random_forest_baseline.joblib`) is an experimental benchmark artifact and is not required by the live inference pipeline. See `MODEL_LICENSE.md`.
 - `scripts/` — Dataset acquisition, sampling, profiling, model training, ablation, and evaluation scripts.
 - `tests/` — Pytest unit and integration test suite (56 tests).
 - `experiments/` — Recorded benchmark metrics, confusion matrices, cross-dataset evaluations, and ablation reports.
